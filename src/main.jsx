@@ -1,60 +1,53 @@
-// src/main.jsx
-import { StrictMode, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { StrictMode, useState } from 'react';
+import { createRoot } from 'react-dom/client';
 import SplashScreen from './pages/SplashScreen';
 import HomePage from './pages/HomePage';
-import MakananPage from './pages/MakananPage';
-import MinumanPage from './pages/MinumanPage';
 import ProfilePage from './pages/ProfilePage';
 import DesktopNavbar from './components/navbar/DesktopNavbar';
 import MobileNavbar from './components/navbar/MobileNavbar';
-import './index.css'
+import './index.css';
 import PWABadge from './PWABadge';
+import MakanMinumPage from './pages/MakanMinumPage';
+import FavoritePage from './pages/FavoritePage';
+import DetailMenuPage from './pages/DetailMenuPage';
 
 function AppRoot() {
   const [showSplash, setShowSplash] = useState(true);
   const [currentPage, setCurrentPage] = useState('home');
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
 
-  const handleSplashComplete = () => {
-    setShowSplash(false);
-  };
+  const handleSplashComplete = () => setShowSplash(false);
+  const handleNavigation = (page) => setCurrentPage(page);
 
-  const handleNavigation = (page) => {
-    setCurrentPage(page);
+  const handleSelectRecipe = (recipe) => {
+    setSelectedRecipe(recipe);
+    setCurrentPage('detail');
   };
 
   const renderCurrentPage = () => {
     switch (currentPage) {
       case 'home':
         return <HomePage />;
-      case 'makanan':
-        return <MakananPage />;
-      case 'minuman':
-        return <MinumanPage />;
+      case 'makanminum':
+        return <MakanMinumPage onSelectRecipe={handleSelectRecipe} />;
+      case 'favorite':
+        return <FavoritePage />;
       case 'profile':
         return <ProfilePage />;
+      case 'detail':
+        return <DetailMenuPage recipe={selectedRecipe} onBack={() => setCurrentPage('makanminum')} />;
       default:
         return <HomePage />;
     }
   };
 
-  if (showSplash) {
-    return <SplashScreen onComplete={handleSplashComplete} />;
-  }
+  if (showSplash) return <SplashScreen onComplete={handleSplashComplete} />;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Desktop Navbar */}
       <DesktopNavbar currentPage={currentPage} onNavigate={handleNavigation} />
-      
-      {/* Main Content */}
-      <main className="min-h-screen">
-        {renderCurrentPage()}
-      </main>
-      
-      {/* Mobile Navbar */}
+      <main className="min-h-screen">{renderCurrentPage()}</main>
       <MobileNavbar currentPage={currentPage} onNavigate={handleNavigation} />
-
       <PWABadge />
     </div>
   );
@@ -63,5 +56,5 @@ function AppRoot() {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppRoot />
-  </StrictMode>,
-)
+  </StrictMode>
+);
